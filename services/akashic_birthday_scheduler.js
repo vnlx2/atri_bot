@@ -22,19 +22,20 @@ const changeTimezone = (date, timeZone) => {
 }
 
 const clearBirthdayRole = async (guild, birthdayUsers) => {
-    try 
+    for (const userId of birthdayUsers)
     {
-        for (const userId of birthdayUsers)
+        try 
         {
             const user = await guild.members.fetch(userId);
             await user.roles.remove(process.env.AKASHIC_BIRTHDAY_ROLE_ID);
         }
-        birthdayUsers.clear();
+        catch (err)
+        {
+            console.error("Failed to remove birthday role from a member.");
+            console.error(err);
+        }
     }
-    catch (err)
-    {
-        throw err;
-    }
+    birthdayUsers.clear();
 }
 
 const getBirthdayUsers = async () => {
