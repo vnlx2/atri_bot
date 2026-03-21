@@ -31,6 +31,12 @@ const sendGiveawayDM = async (userId, giveawayUrl, client) => {
       // update the status of giveaway in thr.json file
       const updatedGiveaways = JSON.stringify(giveaways, null, 2);
       await fs.promises.writeFile('utils/arof/thr.json', updatedGiveaways);
+<<<<<<< HEAD
+=======
+      // Send to the channel that user mentioned this bot
+      const channel = await client.channels.fetch(process.env.AKASHIC_CHANNEL_ID);
+      await channel.send('Giveaway sudah berakhir karena kuota sudah terpenuhi!');
+>>>>>>> 723fd44 (Implement special giveaway to aroc people)
     }    
   } catch (err) {
     console.error('Error sending giveaway DM:', err);
@@ -87,7 +93,7 @@ export default {
             setTimeout(async () => {
               const indexResponse = Math.floor(Math.random() * 2);
               const response = conversation.response[indexResponse];
-              gohanResponse.reply(response);
+              await gohanResponse.reply(response);
               if (indexResponse === 0) {
                 const guild = client.guilds.cache.get(process.env.AKASHIC_SERVER_ID);
                 const member = guild.members.cache.get(message.author.id);
