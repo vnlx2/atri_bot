@@ -97,7 +97,10 @@ export default {
                 if (!member.roles.cache.has(process.env.AKASHIC_PENGASUH_ROLE_ID)) {
                   member.timeout(60_000);
                 }
-                await sendGiveawayDM(message.author.id, giveaways[0].giveawayUrl, client);
+                if (giveaways[0].isActive) {
+                  await sendGiveawayDM(message.author.id, giveaways[0].giveawayUrl, client);
+                }
+                return;
               }
             }, 3000);
           }
