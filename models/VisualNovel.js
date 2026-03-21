@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import mongooseFuzzySearching from "mongoose-fuzzy-searching";
+// import mongooseFuzzySearching from "mongoose-fuzzy-searching";
 
 // Schema
 const linkSchema = mongoose.Schema({
@@ -56,17 +56,17 @@ const VisualNovelSchema = mongoose.Schema({
     timestamps: true
 });
 
-VisualNovelSchema.plugin(mongooseFuzzySearching, { fields: [
-    {
-        name: 'title',
-        minSize: 3,
-        weight: 3
-    },
-    {
-        name: 'aliases',
-        minSize: 3,
-        prefixOnly: true
-    }
-] })
+// VisualNovelSchema.plugin(mongooseFuzzySearching, { fields: [
+//     {
+//         name: 'title',
+//         minSize: 3,
+//         weight: 3
+//     },
+//     {
+//         name: 'aliases',
+//         minSize: 3,
+//         prefixOnly: true
+//     }
+// ] })
 
 export default mongoose.model('visual_novels', VisualNovelSchema);
