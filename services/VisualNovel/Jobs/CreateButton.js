@@ -1,5 +1,5 @@
 import { ButtonBuilder } from "@discordjs/builders";
-import { ButtonStyle } from "discord.js";
+import ButtonStyle from "discord.js";
 
 const buttonStyle = {
     'primary': ButtonStyle.Primary,

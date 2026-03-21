@@ -1,5 +1,5 @@
 import { REST } from '@discordjs/rest';
-import { Routes } from 'discord.js';
+import Routes from 'discord.js';
 import dotenv from 'dotenv';
 import { default as commands } from '../routes/commands.js';
 import { default as akashicCommands } from '../routes/akashicCommands.js';

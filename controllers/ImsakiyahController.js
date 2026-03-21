@@ -1,7 +1,7 @@
 import axios from 'axios';
-import provinces from '../utils/imsakiyahDB/id/provinces.json' assert { type: "json" };
 import { setFeature } from '../services/Imsakiyah/Features/SetFeature.js';
 import { unsetFeature } from '../services/Imsakiyah/Features/UnsetFeature.js';
+import provinces from '../utils/imsakiyahDB/id/provinces.json' with { type: 'json' };
 
 let cities = "";
 

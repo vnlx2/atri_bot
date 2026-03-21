@@ -1,4 +1,4 @@
-import { InteractionType } from 'discord.js';
+import InteractionType from 'discord.js';
 import embed_maker from '../helpers/embed.js';
 import logger from '../services/logger_service.js';
 import ReportFeature from '../services/VisualNovel/Features/ReportFeature.js';

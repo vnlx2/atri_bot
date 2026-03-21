@@ -1,11 +1,58 @@
 import {readFileSync} from 'fs';
+import fs from 'fs';
 import dotenv from 'dotenv';
 import logger from '../services/logger_service.js';
+import { redis } from '../configs/redis.js';
+import seedrandom from 'seedrandom';
 
 const conversations = JSON.parse(readFileSync('utils/arof/chat.json'));
+const giveaways = JSON.parse(readFileSync('utils/arof/thr.json'));
 dotenv.config();
 
 const preventMentions = ['@here', '@everyone', 'REPLY'];
+
+// Random number generator
+const rng = seedrandom();
+
+const sendGiveawayDM = async (userId, giveawayUrl, client) => {
+  try {
+    const user = await client.users.fetch(userId);
+    await user.send(`Selamat! Kamu mendapatkan TeHaEr tahun ini. Silakan klaim hadiahmu di ${giveawayUrl}`);
+    // Set the giveaway data in redis with an expiration time of 24 hours
+    await redis.set(`giveaway:${userId}`, 'claimed', 'EX', 24 * 60 * 60);
+
+    // If num of users who got the giveaway has reached the limit by check in redis data
+    // , set the giveaway as inactive
+    const numOfUsersGotGiveaway = await redis.incr('giveaway:numOfUsers');
+    if (numOfUsersGotGiveaway >= giveaways[0].numOfUsers) {
+      giveaways[0].isActive = false;
+      // remove the num of users who got the giveaway in redis
+      await redis.del('giveaway:numOfUsers');
+      // update the status of giveaway in thr.json file
+      const updatedGiveaways = JSON.stringify(giveaways, null, 2);
+      await fs.promises.writeFile('utils/arof/thr.json', updatedGiveaways);
+    }    
+  } catch (err) {
+    console.error('Error sending giveaway DM:', err);
+    // logger.error('Error sending giveaway DM:', err);
+  }
+}
+
+// Handle special giveaway and send the url using dm to the user 
+// if the giveaway is active and the user is eligible to join
+const handleGiveaway = async (message) => {
+  // Chech user has already got the giveaway by find the data in redis
+  const isUserGotGiveaway = await redis.get(`giveaway:${message.author.id}`);
+  if (isUserGotGiveaway) {
+    return;
+  }
+
+  const isUserLucky = rng() < giveaways[0].probability ? 1 : 0;
+  console.log('User is lucky:', isUserLucky);
+  if (isUserLucky) {
+    await sendGiveawayDM(message.author.id, giveaways[0].giveawayUrl, message.client);
+  }
+}
 
 export default {
   name: 'messageCreate',
@@ -37,7 +84,7 @@ export default {
             const conversation = conversations.find(
                 (conversation) => conversation.option === 'mention gohan',
             );
-            setTimeout(() => {
+            setTimeout(async () => {
               const indexResponse = Math.floor(Math.random() * 2);
               const response = conversation.response[indexResponse];
               gohanResponse.reply(response);
@@ -47,12 +94,19 @@ export default {
                 if (!member.roles.cache.has(process.env.AKASHIC_PENGASUH_ROLE_ID)) {
                   member.timeout(60_000);
                 }
+                await sendGiveawayDM(message.author.id, giveaways[0].giveawayUrl, client);
               }
             }, 3000);
           }
           else {
-            return await message.reply(response.replace('USERID', message.author.id));
+            await message.reply(response.replace('USERID', message.author.id));
           }
+
+          if (giveaways[0].isActive) {
+            console.log("Executed");
+            await handleGiveaway(message);
+          }
+          return;
         } else {
           const conversation = conversations.find((conversation) =>
             conversation.utterance.find((utterance) =>

@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from "discord.js";
+import { SlashCommandBuilder } from '@discordjs/builders';
 import { autocompleteProvince, set, unset } from "../controllers/ImsakiyahController.js";
 
 export default {

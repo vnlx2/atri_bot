@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from '@discordjs/builders';
 import logger from '../services/logger_service.js';
 import embed from '../helpers/embed.js';
 import { info, search, team } from '../controllers/VisualNovelController.js';

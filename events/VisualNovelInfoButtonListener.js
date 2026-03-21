@@ -1,6 +1,5 @@
 import { ModalBuilder, ActionRowBuilder, TextInputBuilder } from '@discordjs/builders';
-import logger from '../services/logger_service.js';
-import { TextInputStyle } from 'discord.js';
+import TextInputStyle from 'discord.js';
 import RequestFeature from '../services/VisualNovel/Features/RequestFeature.js';
 
 export default async (interaction, client, msg = null) => {
