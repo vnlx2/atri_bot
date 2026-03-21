@@ -31,12 +31,9 @@ const sendGiveawayDM = async (userId, giveawayUrl, client) => {
       // update the status of giveaway in thr.json file
       const updatedGiveaways = JSON.stringify(giveaways, null, 2);
       await fs.promises.writeFile('utils/arof/thr.json', updatedGiveaways);
-<<<<<<< HEAD
-=======
       // Send to the channel that user mentioned this bot
       const channel = await client.channels.fetch(process.env.AKASHIC_CHANNEL_ID);
-      await channel.send('Giveaway sudah berakhir karena kuota sudah terpenuhi!');
->>>>>>> 723fd44 (Implement special giveaway to aroc people)
+      await channel.send('Bagi-bagi THR sudah berakhir karena kuota sudah terpenuhi!');
     }    
   } catch (err) {
     console.error('Error sending giveaway DM:', err);
