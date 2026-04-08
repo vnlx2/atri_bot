@@ -2,8 +2,11 @@ import { schedule } from 'node-cron';
 import dotenv from 'dotenv';
 import logger from './logger_service.js';
 import AkashicBirthday from '../models/AkashicBirthday.js';
+import { redis } from '../configs/redis.js';
 
 dotenv.config();
+
+const BIRTHDAY_REDIS_KEY = 'aroc_birthdays';
 
 const changeTimezone = (date, timeZone) => {
     if (typeof date === 'string') {
@@ -21,7 +24,9 @@ const changeTimezone = (date, timeZone) => {
     );
 }
 
-const clearBirthdayRole = async (guild, birthdayUsers) => {
+const clearBirthdayRole = async (guild) => {
+    const birthdayUsers = await redis.sMembers(BIRTHDAY_REDIS_KEY);
+
     for (const userId of birthdayUsers)
     {
         try 
@@ -35,7 +40,10 @@ const clearBirthdayRole = async (guild, birthdayUsers) => {
             console.error(err);
         }
     }
-    birthdayUsers.clear();
+
+    if (birthdayUsers.length) {
+        await redis.del(BIRTHDAY_REDIS_KEY);
+    }
 }
 
 const getBirthdayUsers = async () => {
@@ -51,12 +59,12 @@ const getBirthdayUsers = async () => {
     }
 }
 
-const setBirthdayUsers = async (user, client, guild, birthdayUsers) => {
+const setBirthdayUsers = async (user, client, guild) => {
     try 
     {
-        birthdayUsers.add(user._id);
         const member = await guild.members.fetch(user._id);
         await member.roles.add(process.env.AKASHIC_BIRTHDAY_ROLE_ID);
+        await redis.sAdd(BIRTHDAY_REDIS_KEY, user._id.toString());
         await client.channels.cache.get(process.env.AKASHIC_CHANNEL_ID)
             .send(`Waaahhh.... Ada yang dapat Role <@&${process.env.AKASHIC_BIRTHDAY_ROLE_ID}> nih... Happy Birthday, <@${user._id}> 🎉🎉🎉`);
         console.info('Set birthday users success.');
@@ -67,17 +75,20 @@ const setBirthdayUsers = async (user, client, guild, birthdayUsers) => {
     }
 }
 
-const processBirthday = async (client, guild, birthdayUsers) => {
+const processBirthday = async (client, guild) => {
     try
     {
         console.info('Birthday Schedule Start');
+
+        await clearBirthdayRole(guild);
+
         const users = await getBirthdayUsers();
         if (!users.length) {
-            await clearBirthdayRole(guild, birthdayUsers);
             console.info('No one have a birthday today.');
         }
+
         for (const user of users) {
-            await setBirthdayUsers(user, client, guild, birthdayUsers);
+            await setBirthdayUsers(user, client, guild);
         }
         return 0;
     }
@@ -92,9 +103,8 @@ const processBirthday = async (client, guild, birthdayUsers) => {
 const initialized = async (client) => {
     try {
         const guild = await client.guilds.cache.get(process.env.AKASHIC_SERVER_ID);
-        const birthdayUsers = new Set();
         console.info('Initialized Birthday Schedule');
-        schedule('0 0 * * *', async () => await processBirthday(client, guild, birthdayUsers), {
+        schedule('0 0 * * *', async () => await processBirthday(client, guild), {
             scheduled: true,
             timezone: "Asia/Jakarta"
         });
